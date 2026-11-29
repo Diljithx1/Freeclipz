@@ -5,5 +5,5 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
-EXPOSE 7860
+EXPOSE 1000
 CMD ["gunicorn", "-b", "0.0.0.0:7860", "-t", "400", "-w", "2", "app:app"]
