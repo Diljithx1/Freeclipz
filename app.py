@@ -113,7 +113,17 @@ def clip_link():
     output = os.path.join(tmp, "clip.mp4")
     if result.returncode != 0 or not os.path.isfile(output) or os.path.getsize(output) == 0:
         shutil.rmtree(tmp, ignore_errors=True)
-        lines = (result.stderr or result.stdout or "Download failed").strip().splitlines()
+        log = (result.stderr or result.stdout or "Download failed").strip()
+        if "Sign in to confirm you're not a bot" in log or "LOGIN_REQUIRED" in log:
+            return jsonify(
+                error=(
+                    "YouTube refused this request from the hosting server. "
+                    "This is a YouTube-side access restriction, not a FreeClip form error. "
+                    "Try again later, or use Upload file to clip a video you own or are "
+                    "authorized to edit. FreeClip cannot guarantee YouTube link downloads."
+                )
+            ), 503
+        lines = log.splitlines()
         message = lines[-1][:240] if lines else "Download failed"
         return jsonify(error=message), 502
     return send_and_clean(output, tmp, "clip.mp4")
